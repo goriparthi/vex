@@ -29,6 +29,14 @@ const fmtClock = (s) => {
   return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`;
 };
 
+/** Draws the time with the colon in its own span, so CSS can tighten it. */
+function paintClock(text) {
+  if (ui.clockText.textContent === text) return;
+  const [min, sec] = text.split(':');
+  mount(ui.clockText, min, el('span', { class: 'clockColon', text: ':' }), sec);
+  ui.clockText.classList.toggle('final', ['0:03', '0:02', '0:01'].includes(text));
+}
+
 function log(msg) {
   if (!ui.log) return;
   const stamp = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
@@ -114,12 +122,12 @@ function frame() {
   cancelAnimationFrame(rafId);
   const elapsed = clock.poll();
   if (elapsed == null) {
-    ui.clockText.textContent = fmtClock(mode.duration);
+    paintClock(fmtClock(mode.duration));
     ui.badge.textContent = '';
     ui.badge.classList.remove('show');
     ui.nextCue.textContent = 'none';
   } else {
-    ui.clockText.textContent = fmtClock(Math.max(0, mode.duration - Math.max(0, elapsed)));
+    paintClock(fmtClock(Math.max(0, mode.duration - Math.max(0, elapsed))));
     const b = badgeFor(elapsed);
     ui.badge.textContent = b ?? '';
     ui.badge.classList.toggle('show', b != null);
@@ -247,7 +255,7 @@ function render(root) {
   });
 
   ui = {
-    clockText: el('div', { class: 'bigClock', id: 'clock' }, fmtClock(mode.duration)),
+    clockText: el('div', { class: 'bigClock', id: 'clock' }),
     badge: el('div', { class: 'countBadge' }),
     phase: el('span', { class: 'phase' }, 'Pre match'),
     statusText: el('span', {}, 'Ready'),

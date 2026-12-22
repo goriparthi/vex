@@ -81,7 +81,7 @@ strong{ font-weight:700; }
 .themeBtn:hover{ border-color:var(--ink); color:var(--ink); }
 
 /* ---------- layout ---------- */
-.view{ width:min(1080px,100%); margin:0 auto; padding:18px 16px 32px; }
+.view{ width:min(1280px,100%); margin:0 auto; padding:18px 16px 32px; }
 .viewHead{ display:flex; align-items:flex-start; justify-content:space-between; gap:14px;
   flex-wrap:wrap; padding-bottom:14px; border-bottom:1px solid var(--rule); margin-bottom:18px; }
 .card{ background:var(--paper); border:1px solid var(--rule); border-radius:var(--r-card);
@@ -134,23 +134,29 @@ strong{ font-weight:700; }
   background:var(--paper); color:var(--ink);
   border:0; border-radius:0; margin:0; padding:4vmin;
 }
-.timerCard:fullscreen .timerMain{ width:100%; max-width:1500px; }
-.timerCard:fullscreen .bigClock{ font-size:min(26vw,46vh); }
+.timerCard:fullscreen .timerMain{ width:100%; max-width:none; }
+.timerCard:fullscreen{ --clock-room:260px; }
 .timerCard:-webkit-full-screen{
   display:flex; align-items:center; justify-content:center;
   background:var(--paper); color:var(--ink);
   border:0; border-radius:0; margin:0; padding:4vmin;
 }
-.timerCard:-webkit-full-screen .timerMain{ width:100%; max-width:1500px; }
-.timerCard:-webkit-full-screen .bigClock{ font-size:min(26vw,46vh); }
+.timerCard:-webkit-full-screen .timerMain{ width:100%; max-width:none; }
+.timerCard:-webkit-full-screen{ --clock-room:260px; }
 .statusLine{ display:flex; align-items:center; justify-content:center; gap:10px;
   flex-wrap:wrap; font-size:11px; font-weight:800; letter-spacing:.09em; text-transform:uppercase;
   color:var(--muted); }
 .statusLine .sep{ width:1px; height:12px; background:var(--rule); }
 .dot{ width:9px; height:9px; border-radius:50%; background:var(--muted); flex:0 0 auto; }
-.clockWrap{ position:relative; padding:10px 0 4px; }
+.clockWrap{ position:relative; padding:10px 0 4px; container-type:inline-size; }
 .bigClock{ font-family:var(--mono); font-variant-numeric:tabular-nums;
-  font-weight:700; line-height:.9; font-size:clamp(76px,25vw,190px); letter-spacing:-.04em; }
+  font-weight:700; line-height:.9; letter-spacing:-.04em; white-space:nowrap;
+  /* As wide as the card allows, unless that would push the buttons off the screen. */
+  font-size:max(76px,min(47cqw,calc((100svh - var(--clock-room,350px)) / .9))); }
+/* The last three seconds of a match. */
+.bigClock.final{ color:var(--red); }
+/* A full width monospace colon wastes room the digits can use. */
+.clockColon{ margin:0 -.13em; }
 .countBadge{
   position:absolute; left:50%; bottom:0; transform:translateX(-50%);
   background:var(--yellow); color:var(--ink); border:2px solid var(--ink);
@@ -215,6 +221,20 @@ button:focus-visible{ outline:2px solid var(--focus); outline-offset:2px; }
 @media (min-width:860px){
   .grid2{ grid-template-columns:1fr 1fr; }
   .view{ padding:26px 24px 48px; }
+}
+@media (max-width:600px){
+  .view{ padding:12px 8px 24px; }
+  .viewHead{ gap:8px; padding-bottom:10px; margin-bottom:10px; }
+  .viewHead .btn{ padding:11px 12px; font-size:14px; }
+  .timerCard{ padding:14px 8px; }
+}
+/* A phone on its side: drop the extras so the clock and buttons fill the screen. */
+@media (max-height:500px){
+  .timerCard{ --clock-room:170px; padding:8px 12px; }
+  .timerCard:fullscreen{ --clock-room:150px; }
+  .timerCard:-webkit-full-screen{ --clock-room:150px; }
+  .timerCard .keys,.timerCard .phaseLine{ display:none; }
+  .timerCard .bigBtnRow{ margin-top:8px; }
 }
 @media (prefers-reduced-motion:reduce){
   *{ transition:none !important; }
